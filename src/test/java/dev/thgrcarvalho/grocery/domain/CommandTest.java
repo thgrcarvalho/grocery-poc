@@ -12,7 +12,7 @@ class CommandTest {
 
     @Test
     void addItemIsReversible() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         Command command = new AddItem(ItemName.of("Milk"));
 
         command.execute(list);
@@ -24,7 +24,7 @@ class CommandTest {
 
     @Test
     void removeItemRestoresPositionOnUndo() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.add("Eggs");
         list.add("Bread");
@@ -39,7 +39,7 @@ class CommandTest {
 
     @Test
     void markDoneRestoresPreviousStateOnUndo() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         Command command = new MarkDone(ItemName.of("Milk"));
 
@@ -48,6 +48,10 @@ class CommandTest {
 
         command.undo(list);
         assertFalse(done(list, "Milk"));
+    }
+
+    private static GroceryList newList() {
+        return new GroceryList(GroceryListId.of("shopping"));
     }
 
     private static List<String> names(GroceryList list) {

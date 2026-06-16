@@ -8,9 +8,18 @@ import java.util.Objects;
 
 public final class GroceryList {
 
+    private final GroceryListId id;
     private final List<Item> items = new ArrayList<>();
     private final Deque<Command> undoStack = new ArrayDeque<>();
     private final Deque<Command> redoStack = new ArrayDeque<>();
+
+    public GroceryList(GroceryListId id) {
+        this.id = Objects.requireNonNull(id, "id");
+    }
+
+    public GroceryListId id() {
+        return id;
+    }
 
     public void add(String name) {
         apply(new AddItem(ItemName.of(name)));

@@ -13,12 +13,12 @@ class GroceryListTest {
 
     @Test
     void newListIsEmpty() {
-        assertTrue(new GroceryList().listAll().isEmpty());
+        assertTrue(newList().listAll().isEmpty());
     }
 
     @Test
     void addAppendsAnUndoneItem() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
 
         assertEquals(List.of("Milk"), names(list));
@@ -27,7 +27,7 @@ class GroceryListTest {
 
     @Test
     void addPreservesInsertionOrder() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.add("Eggs");
         list.add("Bread");
@@ -37,7 +37,7 @@ class GroceryListTest {
 
     @Test
     void addRejectsDuplicate() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
 
         DuplicateItemException ex = assertThrows(DuplicateItemException.class, () -> list.add("Milk"));
@@ -46,14 +46,14 @@ class GroceryListTest {
 
     @Test
     void addTreatsItemNamesCaseInsensitively() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         assertThrows(DuplicateItemException.class, () -> list.add("milk"));
     }
 
     @Test
     void removeDeletesTheItem() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.add("Eggs");
         list.remove("Milk");
@@ -63,14 +63,14 @@ class GroceryListTest {
 
     @Test
     void removeRejectsUnknownItem() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         UnknownItemException ex = assertThrows(UnknownItemException.class, () -> list.remove("Milk"));
         assertEquals(ItemName.of("Milk"), ex.name());
     }
 
     @Test
     void markDoneMarksTheItem() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.markDone("Milk");
 
@@ -79,13 +79,13 @@ class GroceryListTest {
 
     @Test
     void markDoneRejectsUnknownItem() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         assertThrows(UnknownItemException.class, () -> list.markDone("Milk"));
     }
 
     @Test
     void operationsAreCaseInsensitive() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.markDone("MILK");
         assertTrue(done(list, "milk"));
@@ -95,7 +95,7 @@ class GroceryListTest {
 
     @Test
     void listAllReturnsAnImmutableSnapshot() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         List<Item> snapshot = list.listAll();
         assertThrows(UnsupportedOperationException.class, () -> snapshot.add(new Item(ItemName.of("Eggs"), false)));
@@ -103,7 +103,7 @@ class GroceryListTest {
 
     @Test
     void undoOfAddRemovesTheItem() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.undo();
         assertTrue(names(list).isEmpty());
@@ -111,7 +111,7 @@ class GroceryListTest {
 
     @Test
     void undoOfRemoveRestoresItemAtSamePositionAndState() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.add("Eggs");
         list.add("Bread");
@@ -126,7 +126,7 @@ class GroceryListTest {
 
     @Test
     void undoOfMarkDoneRestoresPreviousState() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.markDone("Milk");
         list.undo();
@@ -135,7 +135,7 @@ class GroceryListTest {
 
     @Test
     void redoReappliesAnUndoneAction() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.undo();
         list.redo();
@@ -144,7 +144,7 @@ class GroceryListTest {
 
     @Test
     void aNewActionClearsTheRedoStack() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.undo();
         list.add("Eggs");
@@ -154,17 +154,17 @@ class GroceryListTest {
 
     @Test
     void undoOnEmptyHistoryThrows() {
-        assertThrows(NothingToUndoException.class, new GroceryList()::undo);
+        assertThrows(NothingToUndoException.class, newList()::undo);
     }
 
     @Test
     void redoWithNothingUndoneThrows() {
-        assertThrows(NothingToRedoException.class, new GroceryList()::redo);
+        assertThrows(NothingToRedoException.class, newList()::redo);
     }
 
     @Test
     void fullUndoThenFullRedoRestoresEveryStep() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.add("Eggs");
         list.markDone("Milk");
@@ -184,7 +184,7 @@ class GroceryListTest {
 
     @Test
     void repeatedMarkDoneUndoesOneStepAtATime() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.markDone("Milk");
         list.markDone("Milk");
@@ -198,7 +198,7 @@ class GroceryListTest {
 
     @Test
     void markDonePreservesTheStoredItemCasing() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.markDone("MILK");
 
@@ -208,7 +208,7 @@ class GroceryListTest {
 
     @Test
     void redoOfRemoveReappliesAndRemainsUndoable() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.add("Eggs");
         list.add("Bread");
@@ -226,7 +226,7 @@ class GroceryListTest {
 
     @Test
     void removingThenReAddingThenUndoingReversesTheReAddFirst() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.markDone("Milk");
         list.remove("Milk");
@@ -242,7 +242,7 @@ class GroceryListTest {
 
     @Test
     void aRejectedActionLeavesTheHistoryUntouched() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         assertThrows(DuplicateItemException.class, () -> list.add("Milk"));
 
@@ -253,7 +253,7 @@ class GroceryListTest {
 
     @Test
     void removeParticipatesInAFullUndoThenRedoTimeline() {
-        GroceryList list = new GroceryList();
+        GroceryList list = newList();
         list.add("Milk");
         list.add("Eggs");
         list.add("Bread");
@@ -274,6 +274,10 @@ class GroceryListTest {
         list.redo();
         assertEquals(List.of("Milk", "Bread"), names(list));
         assertTrue(done(list, "Bread"));
+    }
+
+    private static GroceryList newList() {
+        return new GroceryList(GroceryListId.of("shopping"));
     }
 
     private static List<String> names(GroceryList list) {
